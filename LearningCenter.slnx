@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LearningCenter.API/LearningCenter.API.csproj" />
+  <Project Path="LearningCenter.BLL/LearningCenter.BLL.csproj" />
+  <Project Path="LearningCenter.DAL/LearningCenter.DAL.csproj" />
+</Solution>
