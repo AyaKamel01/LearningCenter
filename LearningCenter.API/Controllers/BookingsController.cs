@@ -29,14 +29,32 @@ public class BookingsController : ControllerBase
         return Ok(booking);
     }
 
+    [HttpGet("group/{groupId}/seats")]
+    public async Task<ActionResult<GroupSeatsDto>> GetGroupSeats(int groupId)
+    {
+        var seats = await _service.GetGroupSeatsAsync(groupId);
+        if (seats is null) return NotFound();
+        return Ok(seats);
+    }
+
     [HttpPost]
     public async Task<ActionResult<BookingDto>> Create(CreateBookingDto dto)
     {
-        var created = await _service.CreateAsync(dto);
-        if (created is null)
-            return BadRequest("Student or group does not exist.");
+        var result = await _service.CreateAsync(dto);
 
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        if (result.Status == CreateBookingStatus.StudentNotFound)
+            return BadRequest("Student does not exist.");
+
+        if (result.Status == CreateBookingStatus.GroupNotFound)
+            return BadRequest("Group does not exist.");
+
+        if (result.Status == CreateBookingStatus.AlreadyBooked)
+            return Conflict("Student already has an active booking in this group.");
+
+        if (result.Status == CreateBookingStatus.GroupFull)
+            return Conflict("Group is full.");
+
+        return CreatedAtAction(nameof(GetById), new { id = result.Booking!.Id }, result.Booking);
     }
 
     [HttpPut("{id}")]

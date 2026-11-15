@@ -6,7 +6,8 @@ public interface IBookingService
 {
     Task<List<BookingDto>> GetAllAsync();
     Task<BookingDto?> GetByIdAsync(int id);
-    Task<BookingDto?> CreateAsync(CreateBookingDto dto);
+    Task<GroupSeatsDto?> GetGroupSeatsAsync(int groupId);
+    Task<CreateBookingResult> CreateAsync(CreateBookingDto dto);
     Task<bool> UpdateAsync(int id, UpdateBookingDto dto);
     Task<bool> DeleteAsync(int id);
 }

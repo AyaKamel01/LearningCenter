@@ -6,6 +6,8 @@ namespace LearningCenter.BLL.Services;
 
 public class BookingService : IBookingService
 {
+    private const int MaxGroupCapacity = 30;
+
     private readonly IBookingRepository _repository;
     private readonly IStudentRepository _studentRepository;
     private readonly IGroupRepository _groupRepository;
@@ -32,13 +34,39 @@ public class BookingService : IBookingService
         return booking is null ? null : ToDto(booking);
     }
 
-    public async Task<BookingDto?> CreateAsync(CreateBookingDto dto)
+    public async Task<GroupSeatsDto?> GetGroupSeatsAsync(int groupId)
+    {
+        var group = await _groupRepository.GetByIdAsync(groupId);
+        if (group is null) return null;
+
+        var activeBookings = await _repository.CountActiveByGroupAsync(groupId);
+
+        return new GroupSeatsDto
+        {
+            GroupId = group.Id,
+            GroupName = group.Name,
+            Capacity = MaxGroupCapacity,
+            ActiveBookings = activeBookings,
+            AvailableSeats = MaxGroupCapacity - activeBookings
+        };
+    }
+
+    public async Task<CreateBookingResult> CreateAsync(CreateBookingDto dto)
     {
         var student = await _studentRepository.GetByIdAsync(dto.StudentId);
-        if (student is null) return null;
+        if (student is null)
+            return new CreateBookingResult { Status = CreateBookingStatus.StudentNotFound };
 
         var group = await _groupRepository.GetByIdAsync(dto.GroupId);
-        if (group is null) return null;
+        if (group is null)
+            return new CreateBookingResult { Status = CreateBookingStatus.GroupNotFound };
+
+        if (await _repository.ExistsActiveAsync(dto.StudentId, dto.GroupId))
+            return new CreateBookingResult { Status = CreateBookingStatus.AlreadyBooked };
+
+        var activeBookings = await _repository.CountActiveByGroupAsync(dto.GroupId);
+        if (activeBookings >= MaxGroupCapacity)
+            return new CreateBookingResult { Status = CreateBookingStatus.GroupFull };
 
         var booking = new Booking
         {
@@ -47,7 +75,12 @@ public class BookingService : IBookingService
         };
 
         var created = await _repository.AddAsync(booking);
-        return ToDto(created);
+
+        return new CreateBookingResult
+        {
+            Status = CreateBookingStatus.Created,
+            Booking = ToDto(created)
+        };
     }
 
     public async Task<bool> UpdateAsync(int id, UpdateBookingDto dto)

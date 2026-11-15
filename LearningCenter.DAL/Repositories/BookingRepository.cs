@@ -29,6 +29,20 @@ public class BookingRepository : IBookingRepository
             .FirstOrDefaultAsync(b => b.Id == id);
     }
 
+    public async Task<bool> ExistsActiveAsync(int studentId, int groupId)
+    {
+        return await _context.Bookings
+            .AnyAsync(b => b.StudentId == studentId
+                        && b.GroupId == groupId
+                        && b.IsActive);
+    }
+
+    public async Task<int> CountActiveByGroupAsync(int groupId)
+    {
+        return await _context.Bookings
+            .CountAsync(b => b.GroupId == groupId && b.IsActive);
+    }
+
     public async Task<Booking> AddAsync(Booking booking)
     {
         _context.Bookings.Add(booking);
