@@ -7,10 +7,12 @@ namespace LearningCenter.BLL.Services;
 public class ScheduleService : IScheduleService
 {
     private readonly IScheduleRepository _repository;
+    private readonly IGroupRepository _groupRepository;
 
-    public ScheduleService(IScheduleRepository repository)
+    public ScheduleService(IScheduleRepository repository, IGroupRepository groupRepository)
     {
         _repository = repository;
+        _groupRepository = groupRepository;
     }
 
     public async Task<List<ScheduleDto>> GetAllAsync()
@@ -25,8 +27,18 @@ public class ScheduleService : IScheduleService
         return schedule is null ? null : ToDto(schedule);
     }
 
-    public async Task<ScheduleDto> CreateAsync(CreateScheduleDto dto)
+    public async Task<ScheduleSaveResult> CreateAsync(CreateScheduleDto dto)
     {
+        if (dto.EndTime <= dto.StartTime)
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.InvalidTime };
+
+        var group = await _groupRepository.GetByIdAsync(dto.GroupId);
+        if (group is null)
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.GroupNotFound };
+
+        if (await _repository.HasTeacherConflictAsync(group.TeacherId, dto.Day, dto.StartTime, dto.EndTime))
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.TeacherConflict };
+
         var schedule = new Schedule
         {
             GroupId = dto.GroupId,
@@ -40,13 +52,29 @@ public class ScheduleService : IScheduleService
 
         // جلب البيانات مرة أخرى لضمان تحميل اسم المجموعة في الـ Return
         var fullSchedule = await _repository.GetByIdAsync(created.Id);
-        return ToDto(fullSchedule ?? created);
+
+        return new ScheduleSaveResult
+        {
+            Status = ScheduleSaveStatus.Success,
+            Schedule = ToDto(fullSchedule ?? created)
+        };
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateScheduleDto dto)
+    public async Task<ScheduleSaveResult> UpdateAsync(int id, UpdateScheduleDto dto)
     {
         var schedule = await _repository.GetByIdAsync(id);
-        if (schedule is null) return false;
+        if (schedule is null)
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.NotFound };
+
+        if (dto.EndTime <= dto.StartTime)
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.InvalidTime };
+
+        var group = await _groupRepository.GetByIdAsync(dto.GroupId);
+        if (group is null)
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.GroupNotFound };
+
+        if (await _repository.HasTeacherConflictAsync(group.TeacherId, dto.Day, dto.StartTime, dto.EndTime, id))
+            return new ScheduleSaveResult { Status = ScheduleSaveStatus.TeacherConflict };
 
         schedule.GroupId = dto.GroupId;
         schedule.Day = dto.Day;
@@ -55,7 +83,8 @@ public class ScheduleService : IScheduleService
         schedule.Room = dto.Room;
 
         await _repository.UpdateAsync(schedule);
-        return true;
+
+        return new ScheduleSaveResult { Status = ScheduleSaveStatus.Success };
     }
 
     public async Task<bool> DeleteAsync(int id)

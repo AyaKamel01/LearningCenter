@@ -32,15 +32,37 @@ public class SchedulesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ScheduleDto>> Create(CreateScheduleDto dto)
     {
-        var created = await _service.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var result = await _service.CreateAsync(dto);
+
+        if (result.Status == ScheduleSaveStatus.InvalidTime)
+            return BadRequest("End time must be after start time.");
+
+        if (result.Status == ScheduleSaveStatus.GroupNotFound)
+            return BadRequest("Group does not exist.");
+
+        if (result.Status == ScheduleSaveStatus.TeacherConflict)
+            return Conflict("Teacher already has a schedule that overlaps with this time.");
+
+        return CreatedAtAction(nameof(GetById), new { id = result.Schedule!.Id }, result.Schedule);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateScheduleDto dto)
     {
-        var updated = await _service.UpdateAsync(id, dto);
-        if (!updated) return NotFound();
+        var result = await _service.UpdateAsync(id, dto);
+
+        if (result.Status == ScheduleSaveStatus.NotFound)
+            return NotFound();
+
+        if (result.Status == ScheduleSaveStatus.InvalidTime)
+            return BadRequest("End time must be after start time.");
+
+        if (result.Status == ScheduleSaveStatus.GroupNotFound)
+            return BadRequest("Group does not exist.");
+
+        if (result.Status == ScheduleSaveStatus.TeacherConflict)
+            return Conflict("Teacher already has a schedule that overlaps with this time.");
+
         return NoContent();
     }
 
