@@ -107,6 +107,17 @@ public class BookingService : IBookingService
         return true;
     }
 
+    public async Task<BookingDto?> ConfirmAsync(int id)
+    {
+        var booking = await _repository.GetByIdAsync(id);
+        if (booking is null) return null;
+
+        booking.Status = BookingStatus.Confirmed;
+
+        await _repository.UpdateAsync(booking);
+        return ToDto(booking);
+    }
+
     private static BookingDto ToDto(Booking booking)
     {
         return new BookingDto
@@ -117,7 +128,8 @@ public class BookingService : IBookingService
             GroupId = booking.GroupId,
             GroupName = booking.Group.Name,
             BookingDate = booking.BookingDate,
-            IsActive = booking.IsActive
+            IsActive = booking.IsActive,
+            Status = booking.Status.ToString()
         };
     }
 }

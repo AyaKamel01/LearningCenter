@@ -10,4 +10,5 @@ public interface IBookingService
     Task<CreateBookingResult> CreateAsync(CreateBookingDto dto);
     Task<bool> UpdateAsync(int id, UpdateBookingDto dto);
     Task<bool> DeleteAsync(int id);
+    Task<BookingDto?> ConfirmAsync(int id);
 }

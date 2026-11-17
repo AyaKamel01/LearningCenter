@@ -9,4 +9,5 @@ public class BookingDto
     public string GroupName { get; set; } = "";
     public DateTime BookingDate { get; set; }
     public bool IsActive { get; set; }
+    public string Status { get; set; } = "";
 }

@@ -65,6 +65,14 @@ public class BookingsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("{id}/confirm")]
+    public async Task<ActionResult<BookingDto>> Confirm(int id)
+    {
+        var booking = await _service.ConfirmAsync(id);
+        if (booking is null) return NotFound();
+        return Ok(booking);
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

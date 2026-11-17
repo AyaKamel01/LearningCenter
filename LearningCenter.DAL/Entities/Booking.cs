@@ -12,4 +12,5 @@ public class Booking
 
     public DateTime BookingDate { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
+    public BookingStatus Status { get; set; } = BookingStatus.Pending;
 }
