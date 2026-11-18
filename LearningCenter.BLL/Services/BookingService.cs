@@ -68,6 +68,9 @@ public class BookingService : IBookingService
         if (activeBookings >= MaxGroupCapacity)
             return new CreateBookingResult { Status = CreateBookingStatus.GroupFull };
 
+        if (await _repository.HasStudentScheduleConflictAsync(dto.StudentId, dto.GroupId))
+            return new CreateBookingResult { Status = CreateBookingStatus.StudentScheduleConflict };
+
         var booking = new Booking
         {
             StudentId = dto.StudentId,

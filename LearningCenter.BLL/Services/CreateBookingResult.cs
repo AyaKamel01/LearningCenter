@@ -8,7 +8,8 @@ public enum CreateBookingStatus
     StudentNotFound,
     GroupNotFound,
     AlreadyBooked,
-    GroupFull
+    GroupFull,
+    StudentScheduleConflict
 }
 
 public class CreateBookingResult

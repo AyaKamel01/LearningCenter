@@ -8,6 +8,7 @@ public interface IBookingRepository
     Task<Booking?> GetByIdAsync(int id);
     Task<bool> ExistsActiveAsync(int studentId, int groupId);
     Task<int> CountActiveByGroupAsync(int groupId);
+    Task<bool> HasStudentScheduleConflictAsync(int studentId, int groupId);
     Task<Booking> AddAsync(Booking booking);
     Task UpdateAsync(Booking booking);
     Task DeleteAsync(Booking booking);

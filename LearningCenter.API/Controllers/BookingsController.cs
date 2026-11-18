@@ -54,6 +54,9 @@ public class BookingsController : ControllerBase
         if (result.Status == CreateBookingStatus.GroupFull)
             return Conflict("Group is full.");
 
+        if (result.Status == CreateBookingStatus.StudentScheduleConflict)
+            return Conflict("Student already has a class that overlaps with this group's schedule.");
+
         return CreatedAtAction(nameof(GetById), new { id = result.Booking!.Id }, result.Booking);
     }
 

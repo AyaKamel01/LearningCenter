@@ -43,6 +43,30 @@ public class BookingRepository : IBookingRepository
             .CountAsync(b => b.GroupId == groupId && b.IsActive);
     }
 
+    public async Task<bool> HasStudentScheduleConflictAsync(int studentId, int groupId)
+    {
+        // مواعيد المجموعة الجديدة
+        var newSchedules = await _context.Schedules
+            .Where(s => s.GroupId == groupId)
+            .ToListAsync();
+
+        if (newSchedules.Count == 0) return false;
+
+        // مواعيد كل المجموعات اللي الطالب محجوز فيها حجز نشط
+        var studentSchedules = await _context.Schedules
+            .Where(s => _context.Bookings.Any(b =>
+                b.StudentId == studentId
+                && b.IsActive
+                && b.GroupId == s.GroupId))
+            .ToListAsync();
+
+        // نفس اليوم + الوقتين متداخلين
+        return newSchedules.Any(n => studentSchedules.Any(e =>
+            e.Day == n.Day
+            && e.StartTime < n.EndTime
+            && e.EndTime > n.StartTime));
+    }
+
     public async Task<Booking> AddAsync(Booking booking)
     {
         _context.Bookings.Add(booking);
