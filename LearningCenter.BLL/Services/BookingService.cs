@@ -131,6 +131,42 @@ public class BookingService : IBookingService
         return ToDto(booking);
     }
 
+    public async Task<BookingDto?> CancelAsync(int id)
+    {
+        var booking = await _repository.GetByIdAsync(id);
+        if (booking is null) return null;
+
+        // هل الحجز ده كان واخد مقعد؟ (نشط ومش في الانتظار)
+        var heldSeat = booking.IsActive && booking.Status != BookingStatus.Waiting;
+
+        booking.Status = BookingStatus.Cancelled;
+        booking.IsActive = false;
+
+        await _repository.UpdateAsync(booking);
+
+        // المقعد اتحرر: ننقل أول طالب في الانتظار
+        if (heldSeat)
+            await PromoteNextWaitingAsync(booking.GroupId);
+
+        return ToDto(booking);
+    }
+
+    private async Task PromoteNextWaitingAsync(int groupId)
+    {
+        // نتأكد إن فيه مقعد فاضي فعلاً
+        var activeBookings = await _repository.CountActiveByGroupAsync(groupId);
+        if (activeBookings >= MaxGroupCapacity) return;
+
+        // أول طالب في الانتظار (الأقدم)
+        var waiting = await _repository.GetWaitingByGroupAsync(groupId);
+        var next = waiting.FirstOrDefault();
+        if (next is null) return;
+
+        // تأكيد حجزه تلقائي
+        next.Status = BookingStatus.Confirmed;
+        await _repository.UpdateAsync(next);
+    }
+
     private static BookingDto ToDto(Booking booking)
     {
         return new BookingDto

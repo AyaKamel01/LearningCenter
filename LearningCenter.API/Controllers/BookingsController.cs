@@ -84,6 +84,14 @@ public class BookingsController : ControllerBase
         return Ok(booking);
     }
 
+    [HttpPut("{id}/cancel")]
+    public async Task<ActionResult<BookingDto>> Cancel(int id)
+    {
+        var booking = await _service.CancelAsync(id);
+        if (booking is null) return NotFound();
+        return Ok(booking);
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
