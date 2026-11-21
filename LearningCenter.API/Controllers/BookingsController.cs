@@ -37,6 +37,14 @@ public class BookingsController : ControllerBase
         return Ok(seats);
     }
 
+    [HttpGet("group/{groupId}/waiting-list")]
+    public async Task<ActionResult<List<BookingDto>>> GetWaitingList(int groupId)
+    {
+        var waiting = await _service.GetWaitingListAsync(groupId);
+        if (waiting is null) return NotFound();
+        return Ok(waiting);
+    }
+
     [HttpPost]
     public async Task<ActionResult<BookingDto>> Create(CreateBookingDto dto)
     {

@@ -51,6 +51,15 @@ public class BookingService : IBookingService
         };
     }
 
+    public async Task<List<BookingDto>?> GetWaitingListAsync(int groupId)
+    {
+        var group = await _groupRepository.GetByIdAsync(groupId);
+        if (group is null) return null;
+
+        var waiting = await _repository.GetWaitingByGroupAsync(groupId);
+        return waiting.Select(ToDto).ToList();
+    }
+
     public async Task<CreateBookingResult> CreateAsync(CreateBookingDto dto)
     {
         var student = await _studentRepository.GetByIdAsync(dto.StudentId);

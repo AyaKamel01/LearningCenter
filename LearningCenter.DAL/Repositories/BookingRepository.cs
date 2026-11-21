@@ -46,6 +46,20 @@ public class BookingRepository : IBookingRepository
                           && b.Status != BookingStatus.Waiting);
     }
 
+    public async Task<List<Booking>> GetWaitingByGroupAsync(int groupId)
+    {
+        // الأقدم أولاً (الأول في الدور)
+        return await _context.Bookings
+            .Include(b => b.Student)
+            .Include(b => b.Group)
+            .Where(b => b.GroupId == groupId
+                     && b.IsActive
+                     && b.Status == BookingStatus.Waiting)
+            .OrderBy(b => b.BookingDate)
+            .ThenBy(b => b.Id)
+            .ToListAsync();
+    }
+
     public async Task<bool> HasStudentScheduleConflictAsync(int studentId, int groupId)
     {
         // مواعيد المجموعة الجديدة
