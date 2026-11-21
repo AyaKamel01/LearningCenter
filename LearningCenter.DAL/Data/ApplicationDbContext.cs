@@ -19,17 +19,4 @@ public class ApplicationDbContext : DbContext
     public DbSet<Attendance> Attendances { get; set; }
     public DbSet<Exam> Exams { get; set; }
     public DbSet<Grade> Grades { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<Exam>()
-            .Property(e => e.MaxScore)
-            .HasPrecision(18, 2);
-
-        modelBuilder.Entity<Grade>()
-            .Property(g => g.Score)
-            .HasPrecision(18, 2);
-    }
 }
