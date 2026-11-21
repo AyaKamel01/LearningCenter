@@ -39,8 +39,11 @@ public class BookingRepository : IBookingRepository
 
     public async Task<int> CountActiveByGroupAsync(int groupId)
     {
+        // حجوزات الانتظار مش بتاخد مقعد
         return await _context.Bookings
-            .CountAsync(b => b.GroupId == groupId && b.IsActive);
+            .CountAsync(b => b.GroupId == groupId
+                          && b.IsActive
+                          && b.Status != BookingStatus.Waiting);
     }
 
     public async Task<bool> HasStudentScheduleConflictAsync(int studentId, int groupId)
@@ -52,11 +55,12 @@ public class BookingRepository : IBookingRepository
 
         if (newSchedules.Count == 0) return false;
 
-        // مواعيد كل المجموعات اللي الطالب محجوز فيها حجز نشط
+        // مواعيد المجموعات اللي الطالب محجوز فيها حجز نشط (من غير حجوزات الانتظار)
         var studentSchedules = await _context.Schedules
             .Where(s => _context.Bookings.Any(b =>
                 b.StudentId == studentId
                 && b.IsActive
+                && b.Status != BookingStatus.Waiting
                 && b.GroupId == s.GroupId))
             .ToListAsync();
 

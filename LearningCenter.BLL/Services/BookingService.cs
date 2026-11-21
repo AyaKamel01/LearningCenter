@@ -64,17 +64,18 @@ public class BookingService : IBookingService
         if (await _repository.ExistsActiveAsync(dto.StudentId, dto.GroupId))
             return new CreateBookingResult { Status = CreateBookingStatus.AlreadyBooked };
 
-        var activeBookings = await _repository.CountActiveByGroupAsync(dto.GroupId);
-        if (activeBookings >= MaxGroupCapacity)
-            return new CreateBookingResult { Status = CreateBookingStatus.GroupFull };
-
         if (await _repository.HasStudentScheduleConflictAsync(dto.StudentId, dto.GroupId))
             return new CreateBookingResult { Status = CreateBookingStatus.StudentScheduleConflict };
+
+        // لو المجموعة مليانة، الحجز بيتسجل في قايمة الانتظار بدل ما يترفض
+        var activeBookings = await _repository.CountActiveByGroupAsync(dto.GroupId);
+        var isFull = activeBookings >= MaxGroupCapacity;
 
         var booking = new Booking
         {
             StudentId = dto.StudentId,
-            GroupId = dto.GroupId
+            GroupId = dto.GroupId,
+            Status = isFull ? BookingStatus.Waiting : BookingStatus.Pending
         };
 
         var created = await _repository.AddAsync(booking);
