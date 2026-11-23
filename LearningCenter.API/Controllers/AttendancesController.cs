@@ -37,6 +37,14 @@ public class AttendancesController : ControllerBase
         return Ok(records);
     }
 
+    [HttpGet("student/{studentId}/percentage")]
+    public async Task<ActionResult<AttendancePercentageDto>> GetPercentage(int studentId)
+    {
+        var result = await _service.GetPercentageAsync(studentId);
+        if (result is null) return NotFound("Student does not exist.");
+        return Ok(result);
+    }
+
     [HttpPost]
     public async Task<ActionResult<AttendanceDto>> Create(CreateAttendanceDto dto)
     {

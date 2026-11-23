@@ -41,6 +41,27 @@ public class AttendanceService : IAttendanceService
         return records.Select(ToDto).ToList();
     }
 
+    public async Task<AttendancePercentageDto?> GetPercentageAsync(int studentId)
+    {
+        var student = await _studentRepository.GetByIdAsync(studentId);
+        if (student is null) return null;
+
+        var records = await _repository.GetByStudentIdAsync(studentId);
+
+        var total = records.Count;
+        var present = records.Count(a => a.IsPresent);
+
+        return new AttendancePercentageDto
+        {
+            StudentId = studentId,
+            StudentName = student.FullName,
+            TotalSessions = total,
+            PresentCount = present,
+            AbsentCount = total - present,
+            Percentage = total == 0 ? 0 : Math.Round(present * 100.0 / total, 2)
+        };
+    }
+
     public async Task<CreateAttendanceResult> CreateAsync(CreateAttendanceDto dto)
     {
         var student = await _studentRepository.GetByIdAsync(dto.StudentId);
