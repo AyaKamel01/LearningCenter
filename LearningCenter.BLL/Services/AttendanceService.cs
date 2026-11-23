@@ -32,6 +32,15 @@ public class AttendanceService : IAttendanceService
         return record is null ? null : ToDto(record);
     }
 
+    public async Task<List<AttendanceDto>?> GetByStudentIdAsync(int studentId)
+    {
+        var student = await _studentRepository.GetByIdAsync(studentId);
+        if (student is null) return null;
+
+        var records = await _repository.GetByStudentIdAsync(studentId);
+        return records.Select(ToDto).ToList();
+    }
+
     public async Task<CreateAttendanceResult> CreateAsync(CreateAttendanceDto dto)
     {
         var student = await _studentRepository.GetByIdAsync(dto.StudentId);

@@ -29,6 +29,16 @@ public class AttendanceRepository : IAttendanceRepository
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
+    public async Task<List<Attendance>> GetByStudentIdAsync(int studentId)
+    {
+        return await _context.Attendances
+            .Include(a => a.Student)
+            .Include(a => a.Group)
+            .Where(a => a.StudentId == studentId)
+            .OrderByDescending(a => a.Date)
+            .ToListAsync();
+    }
+
     public async Task<bool> ExistsAsync(int studentId, int groupId, DateOnly date)
     {
         return await _context.Attendances
