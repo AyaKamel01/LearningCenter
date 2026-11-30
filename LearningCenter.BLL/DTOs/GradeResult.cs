@@ -7,7 +7,8 @@ public enum GradeStatus
     StudentNotFound,
     ExamNotFound,
     AlreadyGraded,
-    ScoreExceedsMax
+    ScoreExceedsMax,
+    InvalidScore
 }
 
 public class GradeResult

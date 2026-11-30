@@ -34,6 +34,9 @@ public class GradeService : IGradeService
 
     public async Task<GradeResult> CreateAsync(CreateGradeDto dto)
     {
+        if (dto.Score < 0)
+            return new GradeResult { Status = GradeStatus.InvalidScore };
+
         var student = await _studentRepository.GetByIdAsync(dto.StudentId);
         if (student is null)
             return new GradeResult { Status = GradeStatus.StudentNotFound };
@@ -69,10 +72,16 @@ public class GradeService : IGradeService
 
     public async Task<GradeStatus> UpdateAsync(int id, UpdateGradeDto dto)
     {
+        if (dto.Score < 0)
+            return GradeStatus.InvalidScore;
+
         var grade = await _repository.GetByIdAsync(id);
         if (grade is null) return GradeStatus.NotFound;
 
-        if (dto.Score > grade.Exam.MaxScore)
+        var exam = await _examRepository.GetByIdAsync(grade.ExamId);
+        if (exam is null) return GradeStatus.ExamNotFound;
+
+        if (dto.Score > exam.MaxScore)
             return GradeStatus.ScoreExceedsMax;
 
         grade.Score = dto.Score;

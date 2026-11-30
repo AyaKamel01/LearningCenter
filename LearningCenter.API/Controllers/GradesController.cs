@@ -41,6 +41,7 @@ public class GradesController : ControllerBase
             GradeStatus.ExamNotFound => BadRequest("Exam does not exist."),
             GradeStatus.AlreadyGraded => Conflict("Student already has a grade for this exam."),
             GradeStatus.ScoreExceedsMax => BadRequest("Score cannot exceed exam maximum score."),
+            GradeStatus.InvalidScore => BadRequest("Score cannot be negative."),
             _ => BadRequest("Unable to create grade.")
         };
     }
@@ -55,6 +56,7 @@ public class GradesController : ControllerBase
             GradeStatus.Success => NoContent(),
             GradeStatus.NotFound => NotFound(),
             GradeStatus.ScoreExceedsMax => BadRequest("Score cannot exceed exam maximum score."),
+            GradeStatus.InvalidScore => BadRequest("Score cannot be negative."),
             _ => BadRequest("Unable to update grade.")
         };
     }
