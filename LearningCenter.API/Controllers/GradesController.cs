@@ -34,19 +34,15 @@ public class GradesController : ControllerBase
     {
         var result = await _service.CreateAsync(dto);
 
-        if (result.Status == GradeStatus.StudentNotFound)
-            return BadRequest("Student does not exist.");
-
-        if (result.Status == GradeStatus.ExamNotFound)
-            return BadRequest("Exam does not exist.");
-
-        if (result.Status == GradeStatus.AlreadyGraded)
-            return Conflict("This student already has a grade for this exam.");
-
-        if (result.Status == GradeStatus.ScoreExceedsMax)
-            return BadRequest("Score cannot be greater than the exam's maximum score.");
-
-        return CreatedAtAction(nameof(GetById), new { id = result.Grade!.Id }, result.Grade);
+        return result.Status switch
+        {
+            GradeStatus.Success => CreatedAtAction(nameof(GetById), new { id = result.Grade!.Id }, result.Grade),
+            GradeStatus.StudentNotFound => BadRequest("Student does not exist."),
+            GradeStatus.ExamNotFound => BadRequest("Exam does not exist."),
+            GradeStatus.AlreadyGraded => Conflict("Student already has a grade for this exam."),
+            GradeStatus.ScoreExceedsMax => BadRequest("Score cannot exceed exam maximum score."),
+            _ => BadRequest("Unable to create grade.")
+        };
     }
 
     [HttpPut("{id}")]
@@ -54,13 +50,13 @@ public class GradesController : ControllerBase
     {
         var status = await _service.UpdateAsync(id, dto);
 
-        if (status == GradeStatus.NotFound)
-            return NotFound();
-
-        if (status == GradeStatus.ScoreExceedsMax)
-            return BadRequest("Score cannot be greater than the exam's maximum score.");
-
-        return NoContent();
+        return status switch
+        {
+            GradeStatus.Success => NoContent(),
+            GradeStatus.NotFound => NotFound(),
+            GradeStatus.ScoreExceedsMax => BadRequest("Score cannot exceed exam maximum score."),
+            _ => BadRequest("Unable to update grade.")
+        };
     }
 
     [HttpDelete("{id}")]
