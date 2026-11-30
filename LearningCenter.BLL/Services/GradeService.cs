@@ -32,6 +32,26 @@ public class GradeService : IGradeService
         return grade is null ? null : ToDto(grade);
     }
 
+    public async Task<decimal?> GetStudentAverageAsync(int studentId)
+    {
+        var grades = await _repository.GetByStudentIdAsync(studentId);
+        if (grades.Count == 0)
+            return null;
+
+        var average = grades.Average(g => Convert.ToDecimal(g.Score));
+        return Math.Round(average, 2);
+    }
+
+    public async Task<decimal?> GetExamAverageAsync(int examId)
+    {
+        var grades = await _repository.GetByExamIdAsync(examId);
+        if (grades.Count == 0)
+            return null;
+
+        var average = grades.Average(g => Convert.ToDecimal(g.Score));
+        return Math.Round(average, 2);
+    }
+
     public async Task<GradeResult> CreateAsync(CreateGradeDto dto)
     {
         if (dto.Score < 0)

@@ -29,6 +29,26 @@ public class GradesController : ControllerBase
         return Ok(grade);
     }
 
+    [HttpGet("average/student/{studentId:int}")]
+    public async Task<IActionResult> GetStudentAverage(int studentId)
+    {
+        var average = await _service.GetStudentAverageAsync(studentId);
+        if (average is null)
+            return NotFound($"No grades found for student {studentId}.");
+
+        return Ok(new { studentId, averageGrade = average });
+    }
+
+    [HttpGet("average/exam/{examId:int}")]
+    public async Task<IActionResult> GetExamAverage(int examId)
+    {
+        var average = await _service.GetExamAverageAsync(examId);
+        if (average is null)
+            return NotFound($"No grades found for exam {examId}.");
+
+        return Ok(new { examId, averageGrade = average });
+    }
+
     [HttpPost]
     public async Task<ActionResult<GradeDto>> Create(CreateGradeDto dto)
     {

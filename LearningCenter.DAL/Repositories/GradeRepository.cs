@@ -29,6 +29,24 @@ public class GradeRepository : IGradeRepository
             .FirstOrDefaultAsync(g => g.Id == id);
     }
 
+    public async Task<List<Grade>> GetByStudentIdAsync(int studentId)
+    {
+        return await _context.Grades
+            .Include(g => g.Student)
+            .Include(g => g.Exam)
+            .Where(g => g.StudentId == studentId)
+            .ToListAsync();
+    }
+
+    public async Task<List<Grade>> GetByExamIdAsync(int examId)
+    {
+        return await _context.Grades
+            .Include(g => g.Student)
+            .Include(g => g.Exam)
+            .Where(g => g.ExamId == examId)
+            .ToListAsync();
+    }
+
     public async Task<bool> ExistsAsync(int studentId, int examId)
     {
         return await _context.Grades
