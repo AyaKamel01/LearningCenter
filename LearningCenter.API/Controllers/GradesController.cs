@@ -29,6 +29,16 @@ public class GradesController : ControllerBase
         return Ok(grade);
     }
 
+    [HttpGet("student/{studentId:int}")]
+    public async Task<ActionResult<List<GradeDto>>> GetStudentResults(int studentId)
+    {
+        var results = await _service.GetStudentResultsAsync(studentId);
+        if (results is null)
+            return NotFound($"Student {studentId} does not exist.");
+
+        return Ok(results);
+    }
+
     [HttpGet("average/student/{studentId:int}")]
     public async Task<IActionResult> GetStudentAverage(int studentId)
     {

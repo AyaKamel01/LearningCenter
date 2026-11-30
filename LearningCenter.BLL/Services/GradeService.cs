@@ -32,6 +32,16 @@ public class GradeService : IGradeService
         return grade is null ? null : ToDto(grade);
     }
 
+    public async Task<List<GradeDto>?> GetStudentResultsAsync(int studentId)
+    {
+        var student = await _studentRepository.GetByIdAsync(studentId);
+        if (student is null)
+            return null;
+
+        var grades = await _repository.GetByStudentIdAsync(studentId);
+        return grades.Select(ToDto).ToList();
+    }
+
     public async Task<decimal?> GetStudentAverageAsync(int studentId)
     {
         var grades = await _repository.GetByStudentIdAsync(studentId);
