@@ -7,10 +7,17 @@ namespace LearningCenter.BLL.Services;
 public class GroupService : IGroupService
 {
     private readonly IGroupRepository _repository;
+    private readonly ITeacherRepository _teacherRepository;
+    private readonly ISubjectRepository _subjectRepository;
 
-    public GroupService(IGroupRepository repository)
+    public GroupService(
+        IGroupRepository repository,
+        ITeacherRepository teacherRepository,
+        ISubjectRepository subjectRepository)
     {
         _repository = repository;
+        _teacherRepository = teacherRepository;
+        _subjectRepository = subjectRepository;
     }
 
     public async Task<List<GroupDto>> GetAllAsync()
@@ -25,8 +32,17 @@ public class GroupService : IGroupService
         return group is null ? null : ToDto(group);
     }
 
-    public async Task<GroupDto> CreateAsync(CreateGroupDto dto)
+    public async Task<GroupResult> CreateAsync(CreateGroupDto dto)
     {
+        // لازم المدرس والمادة يكونوا موجودين قبل الحفظ
+        var teacher = await _teacherRepository.GetByIdAsync(dto.TeacherId);
+        if (teacher is null)
+            return new GroupResult { Status = GroupStatus.TeacherNotFound };
+
+        var subject = await _subjectRepository.GetByIdAsync(dto.SubjectId);
+        if (subject is null)
+            return new GroupResult { Status = GroupStatus.SubjectNotFound };
+
         var group = new Group
         {
             Name = dto.Name,
@@ -38,20 +54,31 @@ public class GroupService : IGroupService
 
         // جلب البيانات مرة أخرى لضمان وجود الـ Teacher و Subject في الـ Return
         var fullGroup = await _repository.GetByIdAsync(created.Id);
-        return ToDto(fullGroup ?? created);
+
+        return new GroupResult
+        {
+            Status = GroupStatus.Success,
+            Group = ToDto(fullGroup ?? created)
+        };
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateGroupDto dto)
+    public async Task<GroupStatus> UpdateAsync(int id, UpdateGroupDto dto)
     {
         var group = await _repository.GetByIdAsync(id);
-        if (group is null) return false;
+        if (group is null) return GroupStatus.NotFound;
+
+        var teacher = await _teacherRepository.GetByIdAsync(dto.TeacherId);
+        if (teacher is null) return GroupStatus.TeacherNotFound;
+
+        var subject = await _subjectRepository.GetByIdAsync(dto.SubjectId);
+        if (subject is null) return GroupStatus.SubjectNotFound;
 
         group.Name = dto.Name;
         group.TeacherId = dto.TeacherId;
         group.SubjectId = dto.SubjectId;
 
         await _repository.UpdateAsync(group);
-        return true;
+        return GroupStatus.Success;
     }
 
     public async Task<bool> DeleteAsync(int id)

@@ -32,15 +32,34 @@ public class GroupsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<GroupDto>> Create(CreateGroupDto dto)
     {
-        var created = await _service.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var result = await _service.CreateAsync(dto);
+
+        switch (result.Status)
+        {
+            case GroupStatus.TeacherNotFound:
+                return BadRequest($"Teacher {dto.TeacherId} does not exist.");
+            case GroupStatus.SubjectNotFound:
+                return BadRequest($"Subject {dto.SubjectId} does not exist.");
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = result.Group!.Id }, result.Group);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateGroupDto dto)
     {
-        var updated = await _service.UpdateAsync(id, dto);
-        if (!updated) return NotFound();
+        var status = await _service.UpdateAsync(id, dto);
+
+        switch (status)
+        {
+            case GroupStatus.NotFound:
+                return NotFound();
+            case GroupStatus.TeacherNotFound:
+                return BadRequest($"Teacher {dto.TeacherId} does not exist.");
+            case GroupStatus.SubjectNotFound:
+                return BadRequest($"Subject {dto.SubjectId} does not exist.");
+        }
+
         return NoContent();
     }
 

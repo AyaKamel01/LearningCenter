@@ -6,7 +6,7 @@ public interface IGroupService
 {
     Task<List<GroupDto>> GetAllAsync();
     Task<GroupDto?> GetByIdAsync(int id);
-    Task<GroupDto> CreateAsync(CreateGroupDto dto);
-    Task<bool> UpdateAsync(int id, UpdateGroupDto dto);
+    Task<GroupResult> CreateAsync(CreateGroupDto dto);
+    Task<GroupStatus> UpdateAsync(int id, UpdateGroupDto dto);
     Task<bool> DeleteAsync(int id);
 }
