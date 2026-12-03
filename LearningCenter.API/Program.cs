@@ -48,6 +48,19 @@ using (var scope = app.Services.CreateScope())
     Console.WriteLine(db.Database.CanConnect() ? "Connected" : "Connection failed");
 }
 
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = 500,
+            message = "An unexpected error occurred. Please try again later."
+        });
+    });
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
