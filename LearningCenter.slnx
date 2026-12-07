@@ -2,4 +2,5 @@
   <Project Path="LearningCenter.API/LearningCenter.API.csproj" />
   <Project Path="LearningCenter.BLL/LearningCenter.BLL.csproj" />
   <Project Path="LearningCenter.DAL/LearningCenter.DAL.csproj" />
+  <Project Path="LearningCenter.Tests/LearningCenter.Tests.csproj" Id="37b8ebfc-4061-421c-8f2e-f1e760dcea57" />
 </Solution>
