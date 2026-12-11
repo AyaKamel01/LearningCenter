@@ -45,7 +45,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    Console.WriteLine(db.Database.CanConnect() ? "Connected" : "Connection failed");
+    var connected = db.Database.CanConnect();
+    Console.WriteLine(connected ? "Connected" : "Connection failed");
+    if (connected) DbSeeder.Seed(db);
 }
 
 app.UseExceptionHandler(errorApp =>
