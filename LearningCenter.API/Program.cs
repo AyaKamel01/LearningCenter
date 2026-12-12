@@ -45,9 +45,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    var connected = db.Database.CanConnect();
-    Console.WriteLine(connected ? "Connected" : "Connection failed");
-    if (connected) DbSeeder.Seed(db);
+    if (db.Database.IsRelational())
+    {
+        db.Database.Migrate();   // creates the database and applies the migrations
+        DbSeeder.Seed(db);       // demo data (skipped if teachers already exist)
+    }
 }
 
 app.UseExceptionHandler(errorApp =>
